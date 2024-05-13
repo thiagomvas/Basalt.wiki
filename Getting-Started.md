@@ -6,42 +6,28 @@ For this, we'll be using the Raylib implementations for each engine component
 Firstly, we create a new instance of each component and attach it to the engine. Not everything is necessary for the engine to run, the only required components are a Graphics engine and Event bus.
 
 ```cs
-// Configuration parameters for the engine to use.
 var initParams = new WindowInitParams
 {
-	Title = "Basalt Test Field",
+	Title = "My awesome game",
 	Width = 1920,
 	Height = 1080,
 	TargetFps = 120,
-	Fullscreen = true,
+	Fullscreen = false,
+	Borderless = true,
 	MSAA4X = true,
 	PostProcessing = false,
 };
 
-var logger = new ConsoleLogger(LogLevel.Info); // Logger used by the engine, in this case it'll log everything to the console
+var builder = new EngineBuilder();
 
-var graphicsEngine = new RaylibGraphicsEngine(initParams); // Graphics engine used to render everything. Engine refuses to run without one
-graphicsEngine.PostProcessingFragmentShaderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources/shaders/grayscale.fs"); // Optional post processing
+builder.AddComponent<IGraphicsEngine, RaylibGraphicsEngine> (() => new RaylibGraphicsEngine(initParams), true);
+builder.AddComponent<IPhysicsEngine, PhysicsEngine>(true);
+builder.AddComponent<IEventBus, EventBus>();
+builder.AddComponent<IInputSystem, RaylibInputSystem>();
 
-var physicsEngine = new PhysicsEngine();
-var soundSystem = new RaylibSoundSystem();
+builder.AddLogger(new ConsoleLogger());
 
-// Event bus to communicate events and coordinate everything. Engine refuses to run without one
-EventBus eventBus = new EventBus();
-
-// Input system used
-RaylibInputSystem inputSystem = new();
-
-// Set every component used
-Engine engine = new()
-{
-	GraphicsEngine = graphicsEngine,
-	PhysicsEngine = physicsEngine,
-	SoundSystem = soundSystem,
-	Logger = logger,
-	EventBus = eventBus,
-	InputSystem = inputSystem
-};
+var engine = builder.Build();
 ```
 
 ### Populating the game world.
@@ -92,11 +78,9 @@ Engine.CreateEntity(deserialized);
 ### Starting the engine
 After you've done all the setup for it, you can finally start the engine. 
 
-> [!IMPORTANT]  
-> In some cases you can only load certain data after the engine has initialized like in the Raylib implementation, which certain things such as sounds and models rely on an OpenGL context and the engine only creates one after it has been initialized, it is recommended to start it in a separate thread
-
 ```cs
-Thread engineThread = new Thread(() => engine.Run());
-engineThread.Start();
+engine.Initialize();
 ```
+
+If everything is set up correctly, you should see your game running now.
 
