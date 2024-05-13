@@ -9,26 +9,21 @@ Engine components can only be set up upon class instantiation, to make sure noth
 To attach any engine components, you may do so when createing your instance:
 
 ```cs
-Engine engine = new()
-{
-	GraphicsEngine = myGraphicsEngine, // Mandatory to run
-	PhysicsEngine = myPhysicsEngine,
-	SoundSystem = mySoundSystem,
-	Logger = myLogger,
-	EventBus = myEventBus, // Mandatory to run
-	InputSystem = myInputSystem
-};
+var builder = new EngineBuilder();
+builder.AddComponent<IGraphicsEngine, RaylibGraphicsEngine>(() => new RaylibGraphicsEngine(initParams), true);
+builder.AddComponent<IEventBus, EventBus>();
+builder.AddComponent<ISomething, Something>(true); // Using default parameterless constructor but also running in separate thread.
 ```
+
 If any core engine components are missing, the engine throws an exception warning which component is missing and shuts down.
 ## How it sets everything up
-Using ``SafeInitialize(IEngineComponent? component)`` it will initialize every component inside a ``try-catch`` block and save a crash log of what happened to a file.
 
-Frequently updated components like a Graphics Engine or Physics Engine are initialized in their own thread, making sure they don't interfere with one another.
+Frequently updated components like a Graphics Engine or Physics Engine should be initialized in their own thread, making sure they don't interfere with one another.
 
-It first starts the ``GraphicsEngine`` and then starts the ``PhysicsEngine``, both are always initialized in their own thread and will always come first. The rest of the components are then initialized.
+It first starts the ``GraphicsEngine`` and then the rest of the components in the order they were attached.
 
 ## Entities
-The engine handles entities with ``Engine.CreateEntity(Entity entity)`` and ``Engine.RemoveEntity(Entity entity)``. If an entity is not passed to these methods then it will never be notified about updates.
+The engine handles entities with ``Engine.CreateEntity(Entity entity)`` and ``Engine.RemoveEntity(Entity entity)``. If an entity is not passed to these methods then it will never be notified about updates and it can only add entities after it's running.
 
 
 ## Shutting down
