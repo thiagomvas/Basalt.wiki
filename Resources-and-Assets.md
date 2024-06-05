@@ -50,4 +50,16 @@ var data = ResourceCache.GetResource<MyDataType>("myresource"); // null
 You may also unload everything using ``ResourceCache.Clear()``. 
 By default, the engine and basalt renderers will unload the resources automatically upon shutdown.
 
+## Caching resources
+Using ``ResourceCache.CacheResource(string resourceName, object resource)`` you may also cache an existing instance of an object.
+Just like ``Get`` and ``Load`` methods, there are also extension methods for caching Raylib models, shaders, etc.
+
+```cs
+var something = Utility.LoadSomething();
+ResourceCache.CacheResource("something", something);
+
+// Using Basalt.Raylib extensions
+Model cube = Raylib_cs.Raylib.LoadModelFromMesh(Raylib_cs.Raylib.GenMeshCube(1, 1, 1));
+ResourceCache.Instance.CacheModel("coolcube", cube);
+```
 
